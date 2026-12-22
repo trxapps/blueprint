@@ -1,18 +1,42 @@
 {
   "name": "iOS KITS",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "architecture": {
     "type": "single-global-layout",
     "root": "Application",
     "structure": {
-      "Application": { "children": ["AppLayout", "OverlayLayer"] },
-      "AppLayout": { "children": ["Header", "MainContent", "BottomArea"] },
-      "MainContent": { "children": ["MainPages", "StandalonePages"] },
+      "Application": {
+        "children": [
+          "AppLayout",
+          "OverlayLayer"
+        ]
+      },
+      "AppLayout": {
+        "children": [
+          "Header",
+          "MainContent",
+          "BottomArea"
+        ]
+      },
+      "MainContent": {
+        "children": [
+          "MainPages",
+          "StandalonePages"
+        ]
+      },
       "BottomArea": {
-        "children": ["BottomNav", "BottomAction"],
+        "children": [
+          "BottomNav",
+          "BottomAction"
+        ],
         "behavior": "conditional-single-component"
       },
-      "OverlayLayer": { "type": "global", "children": ["BottomSheet"] }
+      "OverlayLayer": {
+        "type": "global",
+        "children": [
+          "BottomSheet"
+        ]
+      }
     }
   },
   "layout": {
@@ -24,7 +48,10 @@
       "flexDirection": "column",
       "overflow": "hidden"
     },
-    "Header": { "position": "static", "scrollable": false },
+    "Header": {
+      "position": "static",
+      "scrollable": false
+    },
     "MainContent": {
       "flex": 1,
       "minHeight": 0,
@@ -48,7 +75,11 @@
   "navigation": {
     "MainPages": {
       "type": "tab",
-      "pages": ["HomePage", "ShopPage", "ProfilePage"]
+      "pages": [
+        "HomePage",
+        "ShopPage",
+        "ProfilePage"
+      ]
     },
     "StandalonePages": {
       "type": "stack",
@@ -118,11 +149,20 @@
   },
   "bottomArea": {
     "type": "conditional-single-component",
-    "components": ["BottomNav", "BottomAction"],
+    "components": [
+      "BottomNav",
+      "BottomAction"
+    ],
     "rules": {
-      "HomePage": { "component": "BottomNav" },
-      "ShopPage": { "component": "BottomNav" },
-      "ProfilePage": { "component": "BottomNav" },
+      "HomePage": {
+        "component": "BottomNav"
+      },
+      "ShopPage": {
+        "component": "BottomNav"
+      },
+      "ProfilePage": {
+        "component": "BottomNav"
+      },
       "CartPage": {
         "component": "BottomAction",
         "action": "checkout_button"
@@ -176,7 +216,10 @@
       ],
       "header": {
         "optional": true,
-        "components": ["Title", "CloseButton"]
+        "components": [
+          "Title",
+          "CloseButton"
+        ]
       },
       "dynamicContent": {
         "enabled": true,
@@ -241,7 +284,10 @@
     },
     "AddressForm": {
       "type": "reusable",
-      "modes": ["create", "edit"],
+      "modes": [
+        "create",
+        "edit"
+      ],
       "presentation": "GlobalBottomSheet",
       "fields": {
         "recipient_name": {
@@ -252,7 +298,11 @@
         },
         "label": {
           "required": true,
-          "options": ["Home", "Office", "Other"],
+          "options": [
+            "Home",
+            "Office",
+            "Other"
+          ],
           "selector": "BottomSheetSelector"
         },
         "province": {
@@ -466,7 +516,12 @@
     "BottomNav and BottomAction cannot be visible simultaneously.",
     "All images use the global Image System rules and ProductDetailPage border-radius exception.",
     "ProductCard footer background must be transparent.",
-    "ProductCard background remains unchanged."
+    "ProductCard background remains unchanged.",
+    "Checkout drafts are persisted through the trx-checkout Edge Function and public.trx_checkout.",
+    "Checkout access uses an opaque per-checkout token; store it only in sessionStorage and never expose its hash.",
+    "Final order creation remains backend-authoritative through public.trx_create_order.",
+    "All checkout and order currency values are MYR.",
+    "Never persist or trust client-supplied product prices or order totals."
   ],
   "versionHistory": {
     "1.0.0": "Global AppLayout architecture.",
@@ -474,6 +529,209 @@
     "1.2.0": "StandalonePages components and BottomAction rules.",
     "1.3.0": "Global OverlayLayer and BottomSheet architecture.",
     "1.4.0": "AddressPage, AddressForm, BottomSheetSelector, address management, CheckoutPage integration and Global Image System.",
-    "1.5.0": "ProductCard footer transparent background."
+    "1.5.0": "ProductCard footer transparent background.",
+    "1.6.0": "Added trx-checkout Edge Function integration, secure checkout draft persistence, checkout token handling, MYR currency, and server-authoritative order finalization."
+  },
+  "dataSources": {
+    "checkout": {
+      "endpoint": "https://axednjikcambzbkxyqpp.supabase.co/functions/v1/trx-checkout",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "currency": "MYR",
+      "authentication": {
+        "customer": "Optional TRX custom JWT Bearer token",
+        "guest": "Allowed",
+        "checkoutAccess": "x-checkout-token required after draft creation; token is returned once and stored in sessionStorage only",
+        "supabaseJwtGatewayVerification": false,
+        "edgeFunctionAuthorization": "Custom TRX JWT is verified inside the function when supplied; guest access is scoped by the opaque checkout token"
+      },
+      "headers": [
+        "Content-Type: application/json",
+        "x-checkout-token",
+        "x-idempotency-key (place_order only)"
+      ],
+      "actions": {
+        "createOrUpdate": {
+          "method": "POST",
+          "action": "save",
+          "body": {
+            "customer": {
+              "name": "string",
+              "phone": "E.164 string"
+            },
+            "shipping": {
+              "name": "string",
+              "phone": "E.164 string",
+              "address": "string",
+              "city": "string",
+              "province": "string?",
+              "district": "string?",
+              "postal_code": "string?",
+              "label": "string?",
+              "notes": "string?",
+              "method": "standard | express"
+            },
+            "payment_method": "cash | online_banking | ewallet | qr",
+            "items": [
+              {
+                "variantId": "trx_products.id",
+                "quantity": "integer 1..99"
+              }
+            ]
+          },
+          "response": "checkout object and one-time checkout_token on creation"
+        },
+        "retrieve": {
+          "method": "GET",
+          "query": "id=<checkout_id>",
+          "requiredHeader": "x-checkout-token",
+          "response": "checkout object without checkout_token_hash"
+        },
+        "placeOrder": {
+          "method": "POST",
+          "action": "place_order",
+          "body": {
+            "checkout_id": "uuid"
+          },
+          "requiredHeaders": [
+            "x-checkout-token",
+            "x-idempotency-key"
+          ],
+          "behavior": [
+            "Only a ready checkout can be submitted.",
+            "Locks the checkout against concurrent submissions.",
+            "Calls public.trx_create_order using server-side variant prices.",
+            "Stores the resulting trx_orders.id and marks checkout completed.",
+            "Repeated submission after completion returns the existing order.",
+            "Cart is cleared only after confirmed success."
+          ]
+        }
+      },
+      "limits": {
+        "maxItems": 50,
+        "maxQuantityPerVariant": 99,
+        "draftTtlHours": 24
+      },
+      "errors": [
+        "INVALID_JSON",
+        "INVALID_CHECKOUT_DATA",
+        "CHECKOUT_TOKEN_REQUIRED",
+        "CHECKOUT_NOT_FOUND",
+        "CHECKOUT_EXPIRED",
+        "CHECKOUT_NOT_EDITABLE",
+        "CHECKOUT_ALREADY_PROCESSING",
+        "CHECKOUT_NOT_READY",
+        "ORDER_CREATION_FAILED"
+      ]
+    }
+  },
+  "dataModels": {
+    "Checkout": {
+      "table": "public.trx_checkout",
+      "primaryKey": "id",
+      "fields": {
+        "id": "uuid",
+        "customer_id": "uuid | null",
+        "checkout_token_hash": "sha256 hex; server-only",
+        "status": [
+          "draft",
+          "ready",
+          "processing",
+          "completed",
+          "expired",
+          "cancelled"
+        ],
+        "customer_snapshot": "jsonb object",
+        "shipping_snapshot": "jsonb object",
+        "items": "jsonb array of { product_id, quantity }",
+        "shipping_method": "standard | express",
+        "payment_method": "cash | online_banking | ewallet | qr",
+        "currency": "MYR",
+        "order_id": "uuid | null -> trx_orders.id",
+        "idempotency_key": "string | null",
+        "expires_at": "timestamptz",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "completed_at": "timestamptz | null"
+      },
+      "rules": [
+        "Store only variant identifiers and quantities; never trust or persist client prices as authoritative.",
+        "Store customer and shipping details as transaction snapshots; do not create permanent address records in this scope.",
+        "Never expose checkout_token_hash through API responses.",
+        "Only trx-checkout Edge Function accesses this table using the server secret."
+      ]
+    }
+  },
+  "checkoutFlow": {
+    "endpoint": "trx-checkout",
+    "persistence": "Supabase public.trx_checkout",
+    "cartSource": "useCartStore",
+    "cartStorage": {
+      "provider": "localStorage",
+      "fields": [
+        "variantId",
+        "quantity"
+      ],
+      "neverPersist": [
+        "unit_price",
+        "price",
+        "sale_price",
+        "subtotal",
+        "shipping_cost",
+        "discount_amount",
+        "total_amount"
+      ]
+    },
+    "checkoutCredential": {
+      "storage": "sessionStorage",
+      "fields": [
+        "checkout_id",
+        "checkout_token"
+      ],
+      "neverLog": true
+    },
+    "steps": [
+      "Resolve cart variant IDs against the shared product catalog.",
+      "Collect customer, shipping snapshot, shipping method, and payment method.",
+      "POST action=save to trx-checkout and retain checkout_id plus checkout_token in sessionStorage.",
+      "Display estimated totals from catalog only as non-authoritative UI values.",
+      "POST action=place_order with checkout_id, x-checkout-token, and x-idempotency-key.",
+      "Use server-returned order totals and currency MYR.",
+      "Clear cart only after a successful confirmed order response."
+    ],
+    "pricing": {
+      "authority": "backend",
+      "currency": "MYR",
+      "clientTotals": "display-only estimates",
+      "checkoutDraft": "does not store authoritative prices or totals",
+      "finalization": "public.trx_create_order"
+    }
+  },
+  "edgeFunctions": {
+    "trxCheckout": {
+      "name": "trx-checkout",
+      "endpoint": "https://axednjikcambzbkxyqpp.supabase.co/functions/v1/trx-checkout",
+      "status": "deployed",
+      "version": 2,
+      "verify_jwt": false,
+      "authentication": "Optional custom TRX JWT is verified in-function; opaque checkout token is mandatory for draft retrieval and mutation.",
+      "database": "public.trx_checkout",
+      "finalOrderRpc": "public.trx_create_order",
+      "supportedActions": [
+        "GET checkout by id",
+        "POST save",
+        "POST place_order"
+      ],
+      "currency": "MYR",
+      "security": [
+        "RLS enabled on trx_checkout.",
+        "No anon/authenticated table grants; Edge Function uses server-side secret.",
+        "Only SHA-256 checkout token hash is stored.",
+        "Checkout token is returned once and must not be logged.",
+        "No service/secret key in frontend."
+      ]
+    }
   }
 }
