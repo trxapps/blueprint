@@ -1,6 +1,6 @@
 {
   "name": "iOS KITS",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "architecture": {
     "type": "single-global-layout",
     "root": "Application",
@@ -236,7 +236,43 @@
   "components": {
     "ProductCard": {
       "footer": {
-        "background": "transparent"
+        "content": [
+          "title",
+          "price",
+          "sale_price (only when available and valid)"
+        ],
+        "background": "transparent",
+        "padding": "0",
+        "title": {
+          "source": "product.title",
+          "display": true
+        },
+        "price": {
+          "source": "product.price",
+          "display": true,
+          "currency": "MYR",
+          "currencySymbol": "RM",
+          "currencySymbolFontSize": "smaller-than-amount",
+          "amountFontSize": "base",
+          "alignment": "baseline"
+        },
+        "salePrice": {
+          "source": "product.sale_price",
+          "display": "only when available and valid",
+          "currency": "MYR",
+          "currencySymbol": "RM",
+          "currencySymbolFontSize": "smaller-than-amount",
+          "amountFontSize": "base",
+          "alignment": "baseline"
+        },
+        "excludedContent": [
+          "rating",
+          "reviews",
+          "likes",
+          "stock",
+          "availability",
+          "variant"
+        ]
       }
     },
     "AddressForm": {
@@ -466,6 +502,9 @@
     "BottomNav and BottomAction cannot be visible simultaneously.",
     "All images use the global Image System rules and ProductDetailPage border-radius exception.",
     "ProductCard footer background must be transparent.",
+    "ProductCard footer must have zero padding and display only title, price, and sale_price when available and valid.",
+    "ProductCard price and sale_price must display the RM currency symbol smaller than the numeric amount and baseline-aligned.",
+    "ProductCard footer must not display rating, reviews, likes, stock, availability, or variant information.",
     "ProductCard background remains unchanged."
   ],
   "versionHistory": {
@@ -474,6 +513,7 @@
     "1.2.0": "StandalonePages components and BottomAction rules.",
     "1.3.0": "Global OverlayLayer and BottomSheet architecture.",
     "1.4.0": "AddressPage, AddressForm, BottomSheetSelector, address management, CheckoutPage integration and Global Image System.",
-    "1.5.0": "ProductCard footer transparent background."
+    "1.5.0": "ProductCard footer transparent background.",
+    "1.6.0": "ProductCard footer limited to title, price, and optional sale_price with smaller RM currency symbol."
   }
 }
