@@ -1,6 +1,6 @@
 {
   "name": "iOS KITS",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "architecture": {
     "type": "single-global-layout",
     "root": "Application",
@@ -521,7 +521,9 @@
     "Checkout access uses an opaque per-checkout token; store it only in sessionStorage and never expose its hash.",
     "Final order creation remains backend-authoritative through public.trx_create_order.",
     "All checkout and order currency values are MYR.",
-    "Never persist or trust client-supplied product prices or order totals."
+    "Never persist or trust client-supplied product prices or order totals.",
+    "After successful place_order, open WhatsApp Click to Chat to +15554861783 with only `Order ID: {order.id}` prefilled; user must confirm Send.",
+    "WhatsApp launch failure must never cause duplicate order creation or prevent order confirmation."
   ],
   "versionHistory": {
     "1.0.0": "Global AppLayout architecture.",
@@ -530,7 +532,8 @@
     "1.3.0": "Global OverlayLayer and BottomSheet architecture.",
     "1.4.0": "AddressPage, AddressForm, BottomSheetSelector, address management, CheckoutPage integration and Global Image System.",
     "1.5.0": "ProductCard footer transparent background.",
-    "1.6.0": "Added trx-checkout Edge Function integration, secure checkout draft persistence, checkout token handling, MYR currency, and server-authoritative order finalization."
+    "1.6.0": "Added trx-checkout Edge Function integration, secure checkout draft persistence, checkout token handling, MYR currency, and server-authoritative order finalization.",
+    "1.6.1": "Added post-order WhatsApp Click to Chat launch to +15554861783 with the confirmed order ID and a manual fallback; WhatsApp sending requires customer confirmation."
   },
   "dataSources": {
     "checkout": {
@@ -624,7 +627,32 @@
         "CHECKOUT_ALREADY_PROCESSING",
         "CHECKOUT_NOT_READY",
         "ORDER_CREATION_FAILED"
-      ]
+      ],
+      "whatsapp": {
+        "enabled": true,
+        "recipient": "15554861783",
+        "recipientE164": "+15554861783",
+        "provider": "WhatsApp Click to Chat",
+        "urlTemplate": "https://wa.me/15554861783?text={encoded_message}",
+        "messageTemplate": "Order ID: {order.id}",
+        "messageSource": "Successful trx-checkout place_order response.order.id",
+        "trigger": "Only after the server confirms successful order creation and returns a non-empty order.id.",
+        "behavior": [
+          "When the customer presses Place Order, synchronously open a temporary blank browsing context to preserve the browser user-activation permission.",
+          "After place_order succeeds, navigate that browsing context to the WhatsApp Click to Chat URL with the URL-encoded message.",
+          "If the browser blocks or the temporary context is unavailable, show an explicit Open WhatsApp button with the same URL; do not lose or repeat the order.",
+          "The customer must press Send in WhatsApp. wa.me pre-fills the message but cannot send it silently."
+        ],
+        "failureBehavior": [
+          "If order creation fails, do not open WhatsApp.",
+          "If WhatsApp cannot be opened, retain the successful order confirmation and expose the manual WhatsApp link.",
+          "Never create another order merely because WhatsApp failed to open."
+        ],
+        "privacy": [
+          "Send only the order ID; do not include customer phone, address, items, or payment details.",
+          "Do not log checkout tokens or the generated WhatsApp URL."
+        ]
+      }
     }
   },
   "dataModels": {
@@ -699,6 +727,8 @@
       "Display estimated totals from catalog only as non-authoritative UI values.",
       "POST action=place_order with checkout_id, x-checkout-token, and x-idempotency-key.",
       "Use server-returned order totals and currency MYR.",
+      "On the Place Order user gesture, synchronously reserve a blank tab/window; after confirmed success, navigate it to https://wa.me/15554861783 with message `Order ID: {order.id}` URL-encoded.",
+      "If automatic navigation is blocked, display an Open WhatsApp action using the same recipient and order ID; customer confirmation via Send is required.",
       "Clear cart only after a successful confirmed order response."
     ],
     "pricing": {
@@ -707,6 +737,15 @@
       "clientTotals": "display-only estimates",
       "checkoutDraft": "does not store authoritative prices or totals",
       "finalization": "public.trx_create_order"
+    },
+    "whatsapp": {
+      "recipient": "15554861783",
+      "message": "Order ID: {order.id}",
+      "trigger": "After confirmed successful place_order response",
+      "autoOpen": true,
+      "autoSend": false,
+      "fallback": "Show Open WhatsApp link/button",
+      "requiredOrderField": "response.order.id"
     }
   },
   "edgeFunctions": {
