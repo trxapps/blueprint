@@ -1,0 +1,479 @@
+{
+  "name": "iOS KITS",
+  "version": "1.5.0",
+  "architecture": {
+    "type": "single-global-layout",
+    "root": "Application",
+    "structure": {
+      "Application": { "children": ["AppLayout", "OverlayLayer"] },
+      "AppLayout": { "children": ["Header", "MainContent", "BottomArea"] },
+      "MainContent": { "children": ["MainPages", "StandalonePages"] },
+      "BottomArea": {
+        "children": ["BottomNav", "BottomAction"],
+        "behavior": "conditional-single-component"
+      },
+      "OverlayLayer": { "type": "global", "children": ["BottomSheet"] }
+    }
+  },
+  "layout": {
+    "AppLayout": {
+      "width": "100%",
+      "maxWidth": "500px",
+      "height": "100%",
+      "display": "flex",
+      "flexDirection": "column",
+      "overflow": "hidden"
+    },
+    "Header": { "position": "static", "scrollable": false },
+    "MainContent": {
+      "flex": 1,
+      "minHeight": 0,
+      "overflowY": "auto",
+      "scrollable": true
+    },
+    "BottomArea": {
+      "flexShrink": 0,
+      "position": "static",
+      "scrollable": false
+    },
+    "rules": [
+      "Only MainContent is scrollable.",
+      "Header and BottomArea remain outside MainContent scrolling.",
+      "BottomAction is outside MainContent.",
+      "No nested AppLayout.",
+      "No fixed or absolute positioning for AppLayout regions.",
+      "Only one BottomArea component is visible at a time."
+    ]
+  },
+  "navigation": {
+    "MainPages": {
+      "type": "tab",
+      "pages": ["HomePage", "ShopPage", "ProfilePage"]
+    },
+    "StandalonePages": {
+      "type": "stack",
+      "pages": [
+        "CartPage",
+        "ProductDetailPage",
+        "CheckoutPage",
+        "AddressPage"
+      ]
+    }
+  },
+  "pages": {
+    "MainPages": {
+      "HomePage": [
+        "search",
+        "banner",
+        "categories",
+        "flash_sale",
+        "product_grid"
+      ],
+      "ShopPage": [
+        "search",
+        "filter",
+        "categories",
+        "sort",
+        "product_grid"
+      ],
+      "ProfilePage": [
+        "profile_header",
+        "personal_information",
+        "my_orders",
+        "wishlist",
+        "address",
+        "payment_methods",
+        "settings",
+        "logout"
+      ]
+    },
+    "StandalonePages": {
+      "CartPage": [
+        "cart_items",
+        "quantity_selector",
+        "price_summary"
+      ],
+      "ProductDetailPage": [
+        "product_image",
+        "product_name",
+        "product_price",
+        "product_description",
+        "product_rating",
+        "quantity_selector"
+      ],
+      "CheckoutPage": [
+        "shipping_address",
+        "cart_items",
+        "shipping_method",
+        "payment_method",
+        "order_summary"
+      ],
+      "AddressPage": [
+        "address_list",
+        "edit_address",
+        "delete_address",
+        "set_default_address"
+      ]
+    }
+  },
+  "bottomArea": {
+    "type": "conditional-single-component",
+    "components": ["BottomNav", "BottomAction"],
+    "rules": {
+      "HomePage": { "component": "BottomNav" },
+      "ShopPage": { "component": "BottomNav" },
+      "ProfilePage": { "component": "BottomNav" },
+      "CartPage": {
+        "component": "BottomAction",
+        "action": "checkout_button"
+      },
+      "ProductDetailPage": {
+        "component": "BottomAction",
+        "action": "add_to_cart_button"
+      },
+      "CheckoutPage": {
+        "component": "BottomAction",
+        "action": "place_order_button"
+      },
+      "AddressPage": {
+        "component": "BottomAction",
+        "action": "add_address_button"
+      }
+    },
+    "rulesDescription": [
+      "Only one BottomArea component is active at a time.",
+      "MainPages use BottomNav.",
+      "StandalonePages use BottomAction.",
+      "BottomAction is optional per StandalonePage."
+    ]
+  },
+  "overlay": {
+    "type": "global",
+    "component": "OverlayLayer",
+    "portal": {
+      "enabled": true,
+      "target": "document.body"
+    },
+    "coverage": "full-screen",
+    "position": "fixed",
+    "zIndex": 1000,
+    "bodyScrollLock": true,
+    "bottomSheet": {
+      "component": "BottomSheet",
+      "width": "100%",
+      "maxWidth": "500px",
+      "height": "auto",
+      "maxHeight": "90dvh",
+      "position": "bottom-center",
+      "activeInstances": 1,
+      "contentScrollable": true,
+      "structure": [
+        "Backdrop",
+        "DragHandle",
+        "SheetHeader",
+        "SheetContent",
+        "NavigationStack"
+      ],
+      "header": {
+        "optional": true,
+        "components": ["Title", "CloseButton"]
+      },
+      "dynamicContent": {
+        "enabled": true,
+        "type": "React.Component",
+        "props": true,
+        "contentType": "React.ReactNode",
+        "renderStrategy": "dynamic"
+      },
+      "api": {
+        "openBottomSheet": true,
+        "closeBottomSheet": true,
+        "backBottomSheet": true,
+        "replaceBottomSheetContent": true
+      },
+      "dismiss": {
+        "configurablePerSheet": true,
+        "methods": [
+          "CloseButton",
+          "BackdropClick",
+          "SwipeDown",
+          "EscapeKey",
+          "BrowserBack"
+        ]
+      },
+      "gesture": {
+        "dragHandle": true,
+        "swipeDownToClose": true,
+        "scrollPriority": true,
+        "preventAccidentalCloseDuringScroll": true,
+        "respectScreenBoundary": true
+      },
+      "navigation": {
+        "nestedContent": true,
+        "backNavigation": true,
+        "replaceContent": true,
+        "navigationStack": true
+      },
+      "animation": {
+        "open": "slide-up",
+        "close": "slide-down",
+        "backdrop": "fade",
+        "duration": 300,
+        "easing": "ios-smooth",
+        "reducedMotion": true
+      },
+      "accessibility": {
+        "role": "dialog",
+        "ariaModal": true,
+        "focusTrap": true,
+        "focusRestore": true,
+        "keyboardNavigation": true,
+        "screenReaderSupport": true,
+        "prefersReducedMotion": true
+      }
+    }
+  },
+  "components": {
+    "ProductCard": {
+      "footer": {
+        "background": "transparent"
+      }
+    },
+    "AddressForm": {
+      "type": "reusable",
+      "modes": ["create", "edit"],
+      "presentation": "GlobalBottomSheet",
+      "fields": {
+        "recipient_name": {
+          "required": true
+        },
+        "phone_number": {
+          "required": true
+        },
+        "label": {
+          "required": true,
+          "options": ["Home", "Office", "Other"],
+          "selector": "BottomSheetSelector"
+        },
+        "province": {
+          "required": true,
+          "selector": "BottomSheetSelector"
+        },
+        "city": {
+          "required": true,
+          "selector": "BottomSheetSelector",
+          "dependsOn": "province"
+        },
+        "district": {
+          "required": true,
+          "selector": "BottomSheetSelector",
+          "dependsOn": "city"
+        },
+        "postal_code": {
+          "required": true
+        },
+        "full_address": {
+          "required": true
+        },
+        "address_notes": {
+          "required": false
+        }
+      },
+      "validation": {
+        "frontend": {
+          "enabled": true,
+          "requiredFieldValidation": true,
+          "formatValidation": true,
+          "inlineErrorMessage": true,
+          "saveEnabledOnlyWhenValid": true
+        },
+        "backend": {
+          "enabled": true,
+          "validateEveryRequest": true,
+          "rejectInvalidData": true,
+          "protectDataIntegrity": true
+        }
+      },
+      "onSuccess": [
+        "saveAddress",
+        "closeBottomSheet",
+        "refreshAddressList",
+        "selectSavedAddressForCheckout"
+      ]
+    },
+    "BottomSheetSelector": {
+      "type": "reusable",
+      "presentation": "GlobalBottomSheet",
+      "nativeSelect": false,
+      "singleSelection": true,
+      "search": {
+        "enabled": true,
+        "position": "top",
+        "dynamicFiltering": true,
+        "noResultsMessage": "No results found"
+      },
+      "infiniteScroll": {
+        "enabled": true,
+        "loadNextPageNearBottom": true,
+        "loadingIndicator": true,
+        "preventDuplicateRequests": true,
+        "endOfDataMessage": true,
+        "compatibleWithSearch": true
+      },
+      "selectionBehavior": [
+        "Select an option.",
+        "Close BottomSheet after selection.",
+        "Update the selected field value."
+      ],
+      "cascading": {
+        "enabled": true,
+        "dependencies": {
+          "city": "province",
+          "district": "city"
+        }
+      }
+    },
+    "AddressDeleteConfirmation": {
+      "type": "reusable",
+      "presentation": "GlobalBottomSheet",
+      "content": [
+        "address_information",
+        "cancel_button",
+        "delete_button"
+      ],
+      "onSuccess": [
+        "deleteAddress",
+        "closeBottomSheet",
+        "refreshAddressList"
+      ]
+    },
+    "AddressDefaultConfirmation": {
+      "type": "reusable",
+      "presentation": "GlobalBottomSheet",
+      "content": [
+        "address_information",
+        "cancel_button",
+        "confirm_button"
+      ],
+      "onSuccess": [
+        "setDefaultAddress",
+        "closeBottomSheet",
+        "refreshAddressList"
+      ]
+    }
+  },
+  "addressManagement": {
+    "AddressPage": {
+      "addAddress": {
+        "action": "add_address_button",
+        "presentation": "GlobalBottomSheet",
+        "component": "AddressForm",
+        "mode": "create"
+      },
+      "editAddress": {
+        "action": "edit_address_button",
+        "presentation": "GlobalBottomSheet",
+        "component": "AddressForm",
+        "mode": "edit",
+        "prefillExistingData": true,
+        "requiredAddressId": true,
+        "submitAction": "update_address",
+        "onSuccess": [
+          "updateAddress",
+          "closeBottomSheet",
+          "refreshAddressList",
+          "refreshCheckoutAddressIfSelected"
+        ]
+      },
+      "deleteAddress": {
+        "presentation": "GlobalBottomSheet",
+        "component": "AddressDeleteConfirmation"
+      },
+      "setDefaultAddress": {
+        "presentation": "GlobalBottomSheet",
+        "component": "AddressDefaultConfirmation"
+      }
+    },
+    "checkoutIntegration": {
+      "selectNewlySavedAddress": true,
+      "useUpdatedAddressAfterEdit": true,
+      "followDefaultAddressChanges": true,
+      "allowDifferentShippingAddress": true,
+      "shippingAddressSelection": "per-transaction",
+      "onSelectedAddressDeleted": {
+        "selectAvailableDefaultAddress": true,
+        "requireNewAddressIfNoneAvailable": true
+      }
+    }
+  },
+  "imageSystem": {
+    "global": {
+      "aspectRatio": "1:1",
+      "padding": "12px",
+      "background": "#ffffff",
+      "objectFit": "contain",
+      "borderRadius": "12px"
+    },
+    "exceptions": {
+      "ProductDetailPage": {
+        "borderRadius": "0"
+      }
+    },
+    "rules": [
+      "All images must use a square container.",
+      "All image containers must have 12px padding.",
+      "All image containers must use #ffffff background.",
+      "All images must use object-fit contain.",
+      "All image containers must use 12px border radius except ProductDetailPage.",
+      "ProductDetailPage images must use border-radius 0."
+    ]
+  },
+  "stateManagement": {
+    "library": "zustand",
+    "bottomSheetStore": {
+      "name": "useBottomSheetStore",
+      "state": [
+        "isOpen",
+        "title",
+        "content",
+        "props",
+        "navigationStack",
+        "dismissible"
+      ],
+      "actions": [
+        "openBottomSheet",
+        "closeBottomSheet",
+        "backBottomSheet",
+        "replaceBottomSheetContent"
+      ],
+      "maxActiveBottomSheets": 1
+    }
+  },
+  "rules": [
+    "Use one global AppLayout.",
+    "Use one global OverlayLayer outside AppLayout.",
+    "Render OverlayLayer through a portal targeting document.body.",
+    "Use BottomSheet for global overlay content.",
+    "BottomSheet supports dynamic React components and props.",
+    "Only one BottomSheet can be active at a time.",
+    "All AddressForm selection fields use BottomSheetSelector.",
+    "AddressForm supports create and edit modes.",
+    "AddressForm validation is required on frontend and backend.",
+    "Address deletion and default-address confirmation use Global BottomSheet.",
+    "AddressPage uses BottomAction with add_address_button.",
+    "CheckoutPage allows a shipping address different from the default address.",
+    "Only MainContent is scrollable.",
+    "BottomNav and BottomAction cannot be visible simultaneously.",
+    "All images use the global Image System rules and ProductDetailPage border-radius exception.",
+    "ProductCard footer background must be transparent.",
+    "ProductCard background remains unchanged."
+  ],
+  "versionHistory": {
+    "1.0.0": "Global AppLayout architecture.",
+    "1.1.0": "MainPages components.",
+    "1.2.0": "StandalonePages components and BottomAction rules.",
+    "1.3.0": "Global OverlayLayer and BottomSheet architecture.",
+    "1.4.0": "AddressPage, AddressForm, BottomSheetSelector, address management, CheckoutPage integration and Global Image System.",
+    "1.5.0": "ProductCard footer transparent background."
+  }
+}
