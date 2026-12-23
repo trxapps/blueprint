@@ -1,18 +1,42 @@
 {
   "name": "iOS KITS",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "architecture": {
     "type": "single-global-layout",
     "root": "Application",
     "structure": {
-      "Application": { "children": ["AppLayout", "OverlayLayer"] },
-      "AppLayout": { "children": ["Header", "MainContent", "BottomArea"] },
-      "MainContent": { "children": ["MainPages", "StandalonePages"] },
+      "Application": {
+        "children": [
+          "AppLayout",
+          "OverlayLayer"
+        ]
+      },
+      "AppLayout": {
+        "children": [
+          "Header",
+          "MainContent",
+          "BottomArea"
+        ]
+      },
+      "MainContent": {
+        "children": [
+          "MainPages",
+          "StandalonePages"
+        ]
+      },
       "BottomArea": {
-        "children": ["BottomNav", "BottomAction"],
+        "children": [
+          "BottomNav",
+          "BottomAction"
+        ],
         "behavior": "conditional-single-component"
       },
-      "OverlayLayer": { "type": "global", "children": ["BottomSheet"] }
+      "OverlayLayer": {
+        "type": "global",
+        "children": [
+          "BottomSheet"
+        ]
+      }
     }
   },
   "layout": {
@@ -24,7 +48,10 @@
       "flexDirection": "column",
       "overflow": "hidden"
     },
-    "Header": { "position": "static", "scrollable": false },
+    "Header": {
+      "position": "static",
+      "scrollable": false
+    },
     "MainContent": {
       "flex": 1,
       "minHeight": 0,
@@ -48,7 +75,11 @@
   "navigation": {
     "MainPages": {
       "type": "tab",
-      "pages": ["HomePage", "ShopPage", "ProfilePage"]
+      "pages": [
+        "HomePage",
+        "ShopPage",
+        "ProfilePage"
+      ]
     },
     "StandalonePages": {
       "type": "stack",
@@ -56,7 +87,8 @@
         "CartPage",
         "ProductDetailPage",
         "CheckoutPage",
-        "AddressPage"
+        "AddressPage",
+        "FormsPage"
       ]
     }
   },
@@ -113,16 +145,32 @@
         "edit_address",
         "delete_address",
         "set_default_address"
+      ],
+      "FormsPage": [
+        "customer_information",
+        "contact_information",
+        "personal_details",
+        "form_validation",
+        "form_actions"
       ]
     }
   },
   "bottomArea": {
     "type": "conditional-single-component",
-    "components": ["BottomNav", "BottomAction"],
+    "components": [
+      "BottomNav",
+      "BottomAction"
+    ],
     "rules": {
-      "HomePage": { "component": "BottomNav" },
-      "ShopPage": { "component": "BottomNav" },
-      "ProfilePage": { "component": "BottomNav" },
+      "HomePage": {
+        "component": "BottomNav"
+      },
+      "ShopPage": {
+        "component": "BottomNav"
+      },
+      "ProfilePage": {
+        "component": "BottomNav"
+      },
       "CartPage": {
         "component": "BottomAction",
         "action": "checkout_button"
@@ -138,13 +186,19 @@
       "AddressPage": {
         "component": "BottomAction",
         "action": "add_address_button"
+      },
+      "FormsPage": {
+        "component": "BottomAction",
+        "action": "save_information_button",
+        "secondaryAction": "cancel_button"
       }
     },
     "rulesDescription": [
       "Only one BottomArea component is active at a time.",
       "MainPages use BottomNav.",
       "StandalonePages use BottomAction.",
-      "BottomAction is optional per StandalonePage."
+      "BottomAction is optional per StandalonePage.",
+      "FormsPage uses BottomAction with Save Information as the primary action and Cancel as the secondary action."
     ]
   },
   "overlay": {
@@ -176,7 +230,10 @@
       ],
       "header": {
         "optional": true,
-        "components": ["Title", "CloseButton"]
+        "components": [
+          "Title",
+          "CloseButton"
+        ]
       },
       "dynamicContent": {
         "enabled": true,
@@ -277,7 +334,10 @@
     },
     "AddressForm": {
       "type": "reusable",
-      "modes": ["create", "edit"],
+      "modes": [
+        "create",
+        "edit"
+      ],
       "presentation": "GlobalBottomSheet",
       "fields": {
         "recipient_name": {
@@ -288,7 +348,11 @@
         },
         "label": {
           "required": true,
-          "options": ["Home", "Office", "Other"],
+          "options": [
+            "Home",
+            "Office",
+            "Other"
+          ],
           "selector": "BottomSheetSelector"
         },
         "province": {
@@ -505,7 +569,18 @@
     "ProductCard footer must have zero padding and display only title, price, and sale_price when available and valid.",
     "ProductCard price and sale_price must display the RM currency symbol smaller than the numeric amount and baseline-aligned.",
     "ProductCard footer must not display rating, reviews, likes, stock, availability, or variant information.",
-    "ProductCard background remains unchanged."
+    "ProductCard background remains unchanged.",
+    "Checkout drafts are persisted through the trx-checkout Edge Function and public.trx_checkout.",
+    "Checkout access uses an opaque per-checkout token; store it only in sessionStorage and never expose its hash.",
+    "Final order creation remains backend-authoritative through public.trx_create_order.",
+    "All checkout and order currency values are MYR.",
+    "Never persist or trust client-supplied product prices or order totals.",
+    "After successful place_order, open WhatsApp Click to Chat to +15554861783 with only `Order ID: {order.id}` prefilled; user must confirm Send.",
+    "WhatsApp launch failure must never cause duplicate order creation or prevent order confirmation.",
+    "FormsPage is a StandalonePage and uses the existing global AppLayout.",
+    "FormsPage customer information persistence must use a verified existing customer-profile contract; do not invent database columns or endpoints.",
+    "FormsPage must not create a new customer table or Edge Function without a separately approved backend specification.",
+    "All page element registries in pageElements describe reusable UI elements and must preserve the existing page responsibilities."
   ],
   "versionHistory": {
     "1.0.0": "Global AppLayout architecture.",
@@ -514,6 +589,697 @@
     "1.3.0": "Global OverlayLayer and BottomSheet architecture.",
     "1.4.0": "AddressPage, AddressForm, BottomSheetSelector, address management, CheckoutPage integration and Global Image System.",
     "1.5.0": "ProductCard footer transparent background.",
-    "1.6.0": "ProductCard footer limited to title, price, and optional sale_price with smaller RM currency symbol."
+    "1.6.0": "Added detailed ProductCard footer contract (title, price, optional sale_price, MYR/RM sizing and excluded metadata); added trx-checkout Edge Function integration, secure checkout draft persistence, checkout token handling, MYR currency, and server-authoritative order finalization.",
+    "1.6.1": "Added post-order WhatsApp Click to Chat launch to +15554861783 with the confirmed order ID and a manual fallback; WhatsApp sending requires customer confirmation.",
+    "1.7.0": "Finalized additive TRX iOS Mobile UI Kit, registered page elements for all eight pages, and added FormsPage customer information form without defining unverified backend persistence."
+  },
+  "dataSources": {
+    "checkout": {
+      "endpoint": "https://axednjikcambzbkxyqpp.supabase.co/functions/v1/trx-checkout",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "currency": "MYR",
+      "authentication": {
+        "customer": "Optional TRX custom JWT Bearer token",
+        "guest": "Allowed",
+        "checkoutAccess": "x-checkout-token required after draft creation; token is returned once and stored in sessionStorage only",
+        "supabaseJwtGatewayVerification": false,
+        "edgeFunctionAuthorization": "Custom TRX JWT is verified inside the function when supplied; guest access is scoped by the opaque checkout token"
+      },
+      "headers": [
+        "Content-Type: application/json",
+        "x-checkout-token",
+        "x-idempotency-key (place_order only)"
+      ],
+      "actions": {
+        "createOrUpdate": {
+          "method": "POST",
+          "action": "save",
+          "body": {
+            "customer": {
+              "name": "string",
+              "phone": "E.164 string"
+            },
+            "shipping": {
+              "name": "string",
+              "phone": "E.164 string",
+              "address": "string",
+              "city": "string",
+              "province": "string?",
+              "district": "string?",
+              "postal_code": "string?",
+              "label": "string?",
+              "notes": "string?",
+              "method": "standard | express"
+            },
+            "payment_method": "cash | online_banking | ewallet | qr",
+            "items": [
+              {
+                "variantId": "trx_products.id",
+                "quantity": "integer 1..99"
+              }
+            ]
+          },
+          "response": "checkout object and one-time checkout_token on creation"
+        },
+        "retrieve": {
+          "method": "GET",
+          "query": "id=<checkout_id>",
+          "requiredHeader": "x-checkout-token",
+          "response": "checkout object without checkout_token_hash"
+        },
+        "placeOrder": {
+          "method": "POST",
+          "action": "place_order",
+          "body": {
+            "checkout_id": "uuid"
+          },
+          "requiredHeaders": [
+            "x-checkout-token",
+            "x-idempotency-key"
+          ],
+          "behavior": [
+            "Only a ready checkout can be submitted.",
+            "Locks the checkout against concurrent submissions.",
+            "Calls public.trx_create_order using server-side variant prices.",
+            "Stores the resulting trx_orders.id and marks checkout completed.",
+            "Repeated submission after completion returns the existing order.",
+            "Cart is cleared only after confirmed success."
+          ]
+        }
+      },
+      "limits": {
+        "maxItems": 50,
+        "maxQuantityPerVariant": 99,
+        "draftTtlHours": 24
+      },
+      "errors": [
+        "INVALID_JSON",
+        "INVALID_CHECKOUT_DATA",
+        "CHECKOUT_TOKEN_REQUIRED",
+        "CHECKOUT_NOT_FOUND",
+        "CHECKOUT_EXPIRED",
+        "CHECKOUT_NOT_EDITABLE",
+        "CHECKOUT_ALREADY_PROCESSING",
+        "CHECKOUT_NOT_READY",
+        "ORDER_CREATION_FAILED"
+      ],
+      "whatsapp": {
+        "enabled": true,
+        "recipient": "15554861783",
+        "recipientE164": "+15554861783",
+        "provider": "WhatsApp Click to Chat",
+        "urlTemplate": "https://wa.me/15554861783?text={encoded_message}",
+        "messageTemplate": "Order ID: {order.id}",
+        "messageSource": "Successful trx-checkout place_order response.order.id",
+        "trigger": "Only after the server confirms successful order creation and returns a non-empty order.id.",
+        "behavior": [
+          "When the customer presses Place Order, synchronously open a temporary blank browsing context to preserve the browser user-activation permission.",
+          "After place_order succeeds, navigate that browsing context to the WhatsApp Click to Chat URL with the URL-encoded message.",
+          "If the browser blocks or the temporary context is unavailable, show an explicit Open WhatsApp button with the same URL; do not lose or repeat the order.",
+          "The customer must press Send in WhatsApp. wa.me pre-fills the message but cannot send it silently."
+        ],
+        "failureBehavior": [
+          "If order creation fails, do not open WhatsApp.",
+          "If WhatsApp cannot be opened, retain the successful order confirmation and expose the manual WhatsApp link.",
+          "Never create another order merely because WhatsApp failed to open."
+        ],
+        "privacy": [
+          "Send only the order ID; do not include customer phone, address, items, or payment details.",
+          "Do not log checkout tokens or the generated WhatsApp URL."
+        ]
+      }
+    }
+  },
+  "dataModels": {
+    "Checkout": {
+      "table": "public.trx_checkout",
+      "primaryKey": "id",
+      "fields": {
+        "id": "uuid",
+        "customer_id": "uuid | null",
+        "checkout_token_hash": "sha256 hex; server-only",
+        "status": [
+          "draft",
+          "ready",
+          "processing",
+          "completed",
+          "expired",
+          "cancelled"
+        ],
+        "customer_snapshot": "jsonb object",
+        "shipping_snapshot": "jsonb object",
+        "items": "jsonb array of { product_id, quantity }",
+        "shipping_method": "standard | express",
+        "payment_method": "cash | online_banking | ewallet | qr",
+        "currency": "MYR",
+        "order_id": "uuid | null -> trx_orders.id",
+        "idempotency_key": "string | null",
+        "expires_at": "timestamptz",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "completed_at": "timestamptz | null"
+      },
+      "rules": [
+        "Store only variant identifiers and quantities; never trust or persist client prices as authoritative.",
+        "Store customer and shipping details as transaction snapshots; do not create permanent address records in this scope.",
+        "Never expose checkout_token_hash through API responses.",
+        "Only trx-checkout Edge Function accesses this table using the server secret."
+      ]
+    }
+  },
+  "checkoutFlow": {
+    "endpoint": "trx-checkout",
+    "persistence": "Supabase public.trx_checkout",
+    "cartSource": "useCartStore",
+    "cartStorage": {
+      "provider": "localStorage",
+      "fields": [
+        "variantId",
+        "quantity"
+      ],
+      "neverPersist": [
+        "unit_price",
+        "price",
+        "sale_price",
+        "subtotal",
+        "shipping_cost",
+        "discount_amount",
+        "total_amount"
+      ]
+    },
+    "checkoutCredential": {
+      "storage": "sessionStorage",
+      "fields": [
+        "checkout_id",
+        "checkout_token"
+      ],
+      "neverLog": true
+    },
+    "steps": [
+      "Resolve cart variant IDs against the shared product catalog.",
+      "Collect customer, shipping snapshot, shipping method, and payment method.",
+      "POST action=save to trx-checkout and retain checkout_id plus checkout_token in sessionStorage.",
+      "Display estimated totals from catalog only as non-authoritative UI values.",
+      "POST action=place_order with checkout_id, x-checkout-token, and x-idempotency-key.",
+      "Use server-returned order totals and currency MYR.",
+      "On the Place Order user gesture, synchronously reserve a blank tab/window; after confirmed success, navigate it to https://wa.me/15554861783 with message `Order ID: {order.id}` URL-encoded.",
+      "If automatic navigation is blocked, display an Open WhatsApp action using the same recipient and order ID; customer confirmation via Send is required.",
+      "Clear cart only after a successful confirmed order response."
+    ],
+    "pricing": {
+      "authority": "backend",
+      "currency": "MYR",
+      "clientTotals": "display-only estimates",
+      "checkoutDraft": "does not store authoritative prices or totals",
+      "finalization": "public.trx_create_order"
+    },
+    "whatsapp": {
+      "recipient": "15554861783",
+      "message": "Order ID: {order.id}",
+      "trigger": "After confirmed successful place_order response",
+      "autoOpen": true,
+      "autoSend": false,
+      "fallback": "Show Open WhatsApp link/button",
+      "requiredOrderField": "response.order.id"
+    }
+  },
+  "edgeFunctions": {
+    "trxCheckout": {
+      "name": "trx-checkout",
+      "endpoint": "https://axednjikcambzbkxyqpp.supabase.co/functions/v1/trx-checkout",
+      "status": "deployed",
+      "version": 2,
+      "verify_jwt": false,
+      "authentication": "Optional custom TRX JWT is verified in-function; opaque checkout token is mandatory for draft retrieval and mutation.",
+      "database": "public.trx_checkout",
+      "finalOrderRpc": "public.trx_create_order",
+      "supportedActions": [
+        "GET checkout by id",
+        "POST save",
+        "POST place_order"
+      ],
+      "currency": "MYR",
+      "security": [
+        "RLS enabled on trx_checkout.",
+        "No anon/authenticated table grants; Edge Function uses server-side secret.",
+        "Only SHA-256 checkout token hash is stored.",
+        "Checkout token is returned once and must not be logged.",
+        "No service/secret key in frontend."
+      ]
+    }
+  },
+  "pageRoutes": {
+    "FormsPage": {
+      "path": "/forms",
+      "type": "Standalone",
+      "navigation": "StandalonePages"
+    }
+  },
+  "pageElements": {
+    "HomePage": [
+      "AppLogo",
+      "SearchButton",
+      "ProfileButton",
+      "SearchInput",
+      "PromotionalBanner",
+      "BannerCarousel",
+      "BannerIndicator",
+      "CategorySection",
+      "CategoryItem",
+      "FlashSaleHeader",
+      "CountdownTimer",
+      "ProductCarousel",
+      "ProductSectionHeader",
+      "ProductGrid",
+      "ProductCard",
+      "ProductSkeleton",
+      "EmptyState",
+      "ErrorState"
+    ],
+    "ShopPage": [
+      "PageTitle",
+      "SearchButton",
+      "SearchInput",
+      "ClearSearchButton",
+      "CategoryTabs",
+      "CategoryItem",
+      "FilterButton",
+      "FilterSheet",
+      "SortButton",
+      "SortSelector",
+      "ProductCount",
+      "ProductGrid",
+      "ProductCard",
+      "ProductSkeleton",
+      "EmptyState",
+      "ErrorState"
+    ],
+    "ProfilePage": [
+      "PageTitle",
+      "ProfileAvatar",
+      "CustomerName",
+      "CustomerPhone",
+      "EditProfileButton",
+      "PersonalInformationItem",
+      "MyOrdersLink",
+      "OrderStatusSummary",
+      "WishlistLink",
+      "WishlistCount",
+      "AddressManagementLink",
+      "DefaultAddress",
+      "PaymentMethodsLink",
+      "SettingsItem",
+      "NotificationSetting",
+      "LogoutButton",
+      "LoadingState",
+      "EmptyState",
+      "ErrorState"
+    ],
+    "CartPage": [
+      "BackButton",
+      "PageTitle",
+      "CartItemList",
+      "CartItem",
+      "ProductImage",
+      "ProductTitle",
+      "ProductVariant",
+      "QuantityStepper",
+      "RemoveItemButton",
+      "ItemPrice",
+      "SalePrice",
+      "Subtotal",
+      "CartSummary",
+      "TotalItems",
+      "TotalPrice",
+      "EmptyCartState",
+      "LoadingState",
+      "ErrorState",
+      "CheckoutButton"
+    ],
+    "ProductDetailPage": [
+      "BackButton",
+      "ShareButton",
+      "ProductGallery",
+      "ProductImage",
+      "GalleryIndicator",
+      "ProductTitle",
+      "ProductDescription",
+      "PriceDisplay",
+      "SalePrice",
+      "OriginalPrice",
+      "ColorSelector",
+      "SizeSelector",
+      "StockStatus",
+      "QuantityStepper",
+      "LoadingState",
+      "ErrorState",
+      "AddToCartButton"
+    ],
+    "CheckoutPage": [
+      "BackButton",
+      "PageTitle",
+      "CustomerInformation",
+      "ShippingAddressCard",
+      "ChangeAddressButton",
+      "CheckoutItemList",
+      "CheckoutItem",
+      "ShippingMethodSelector",
+      "ShippingFee",
+      "PaymentMethodSelector",
+      "Subtotal",
+      "Discount",
+      "ShippingCost",
+      "GrandTotal",
+      "FormValidation",
+      "ErrorMessage",
+      "LoadingState",
+      "SuccessState",
+      "ErrorState",
+      "PlaceOrderButton"
+    ],
+    "AddressPage": [
+      "BackButton",
+      "PageTitle",
+      "AddressList",
+      "AddressCard",
+      "RecipientName",
+      "PhoneNumber",
+      "FullAddress",
+      "DefaultAddressBadge",
+      "SetDefaultButton",
+      "EditAddressButton",
+      "DeleteAddressButton",
+      "AddressForm",
+      "ProvinceSelector",
+      "CitySelector",
+      "DistrictSelector",
+      "AddressDeleteConfirmation",
+      "AddressDefaultConfirmation",
+      "AddAddressButton"
+    ],
+    "FormsPage": [
+      "BackButton",
+      "PageTitle",
+      "FullNameInput",
+      "PhoneNumberInput",
+      "EmailInput",
+      "DateOfBirthInput",
+      "RequiredFieldValidation",
+      "PhoneValidation",
+      "EmailValidation",
+      "LoadingState",
+      "SuccessMessage",
+      "ErrorMessage",
+      "SaveInformationButton",
+      "CancelButton"
+    ]
+  },
+  "formsPage": {
+    "purpose": "Collect and update customer profile information for reuse in customer-facing profile and checkout flows.",
+    "route": "/forms",
+    "fields": {
+      "full_name": {
+        "component": "FullNameInput",
+        "type": "string",
+        "required": true
+      },
+      "phone_number": {
+        "component": "PhoneNumberInput",
+        "type": "string",
+        "required": true,
+        "validation": "E.164-compatible phone number"
+      },
+      "email": {
+        "component": "EmailInput",
+        "type": "string",
+        "required": true,
+        "validation": "valid email format"
+      },
+      "date_of_birth": {
+        "component": "DateOfBirthInput",
+        "type": "date",
+        "required": false
+      }
+    },
+    "validation": {
+      "requiredFields": [
+        "full_name",
+        "phone_number",
+        "email"
+      ],
+      "inlineErrors": true,
+      "preserveInputOnFailure": true
+    },
+    "actions": {
+      "primary": "SaveInformationButton",
+      "secondary": "CancelButton",
+      "success": [
+        "showSuccessMessage",
+        "returnToPreviousPageOrProfile"
+      ],
+      "failure": [
+        "showErrorMessage",
+        "preserveEnteredValues"
+      ]
+    },
+    "dataIntegration": {
+      "sourceOfTruth": "customer profile backend contract",
+      "contractStatus": "requires verification against existing repository and Supabase schema",
+      "createNewTable": false,
+      "createNewEdgeFunction": false,
+      "doNotAssumePersistenceUntilContractVerified": true
+    }
+  },
+  "uiKit": {
+    "name": "TRX iOS Mobile UI Kit",
+    "version": "1.0.0",
+    "status": "finalized",
+    "reference": "Apple Store",
+    "theme": "light",
+    "scope": "full",
+    "platform": "mobile-first",
+    "compatibility": {
+      "appJsonBaseline": "1.6.1",
+      "changeStrategy": "additive-only"
+    },
+    "foundations": {
+      "colors": {
+        "background": "#FFFFFF",
+        "surface": "#F5F5F7",
+        "primary": "#111111",
+        "secondaryText": "#86868B",
+        "accent": "#0071E3",
+        "border": "#E5E5EA",
+        "success": "#248A3D",
+        "danger": "#D70015"
+      },
+      "typography": {
+        "family": "SF Pro, -apple-system, BlinkMacSystemFont, sans-serif",
+        "scale": [
+          "caption",
+          "footnote",
+          "body",
+          "headline",
+          "title",
+          "largeTitle"
+        ],
+        "weights": [
+          "regular",
+          "medium",
+          "semibold",
+          "bold"
+        ]
+      },
+      "spacing": {
+        "baseUnit": "4px",
+        "scale": [
+          "4px",
+          "8px",
+          "12px",
+          "16px",
+          "20px",
+          "24px",
+          "32px",
+          "40px",
+          "48px"
+        ]
+      },
+      "radius": {
+        "control": "10px",
+        "card": "12px",
+        "sheet": "20px",
+        "pill": "999px"
+      },
+      "accessibility": {
+        "minimumTouchTarget": "44px",
+        "keyboardNavigation": true,
+        "screenReaderLabels": true,
+        "focusVisible": true,
+        "reducedMotion": true,
+        "semanticContrastRequired": true
+      }
+    },
+    "layout": {
+      "mobileMaxWidth": "500px",
+      "appLayout": "reuse-existing-global-AppLayout",
+      "scrollRegion": "MainContent-only",
+      "safeArea": true,
+      "navigation": "reuse-existing-BottomArea-rules"
+    },
+    "components": {
+      "foundation": [
+        "Divider",
+        "Spacer",
+        "Surface",
+        "Icon",
+        "Badge",
+        "Avatar"
+      ],
+      "navigation": [
+        "AppHeader",
+        "BackButton",
+        "SearchButton",
+        "BottomNav",
+        "BottomAction",
+        "NavigationBadge"
+      ],
+      "controls": [
+        "PrimaryButton",
+        "SecondaryButton",
+        "IconButton",
+        "TextInput",
+        "SearchInput",
+        "Checkbox",
+        "RadioButton",
+        "Switch",
+        "QuantityStepper",
+        "SegmentedControl"
+      ],
+      "product": [
+        "ProductCard",
+        "ProductGrid",
+        "ProductGallery",
+        "ProductBadge",
+        "PriceDisplay",
+        "ProductVariantSelector",
+        "ProductAvailability",
+        "ProductSkeleton"
+      ],
+      "shopping": [
+        "CartItem",
+        "CartEmptyState",
+        "CartSummary",
+        "WishlistButton",
+        "OrderItem",
+        "OrderStatusBadge"
+      ],
+      "checkout": [
+        "CheckoutSteps",
+        "CustomerInformation",
+        "ShippingAddressCard",
+        "ShippingMethodSelector",
+        "PaymentMethodSelector",
+        "OrderSummary",
+        "PlaceOrderButton"
+      ],
+      "feedback": [
+        "BottomSheet",
+        "BottomSheetSelector",
+        "ConfirmationSheet",
+        "Toast",
+        "Alert",
+        "LoadingIndicator",
+        "Skeleton",
+        "EmptyState",
+        "ErrorState"
+      ]
+    },
+    "componentContracts": {
+      "ProductCard": {
+        "footer": {
+          "background": "transparent",
+          "visibleFields": [
+            "title",
+            "price",
+            "sale_price_if_present"
+          ],
+          "currency": "MYR",
+          "currencyPrefix": "RM",
+          "currencyLabelSize": "smaller-than-price"
+        },
+        "preserveExistingCardBackground": true
+      },
+      "ProductGallery": {
+        "imageSystem": "reuse-existing-global-imageSystem"
+      },
+      "BottomSheet": {
+        "implementation": "reuse-existing-global-OverlayLayer-BottomSheet",
+        "maxActiveInstances": 1
+      },
+      "AddressForm": {
+        "implementation": "reuse-existing-components.AddressForm"
+      },
+      "BottomSheetSelector": {
+        "implementation": "reuse-existing-components.BottomSheetSelector"
+      }
+    },
+    "states": {
+      "requiredForDataDrivenComponents": [
+        "loading",
+        "success",
+        "empty",
+        "error"
+      ],
+      "form": [
+        "idle",
+        "validating",
+        "submitting",
+        "success",
+        "error"
+      ],
+      "button": [
+        "default",
+        "pressed",
+        "disabled",
+        "loading"
+      ]
+    },
+    "motion": {
+      "duration": {
+        "fast": "150ms",
+        "standard": "250ms",
+        "sheet": "300ms"
+      },
+      "easing": "ios-smooth",
+      "respectReducedMotion": true
+    },
+    "dependencies": {
+      "declaredStack": [
+        "react",
+        "vite",
+        "typescript",
+        "tailwindcss",
+        "lucide-react",
+        "@tanstack/react-query",
+        "vite-plugin-pwa"
+      ],
+      "existingStateLibrary": "zustand",
+      "responsibility": {
+        "reactQuery": "server-state-and-request-cache",
+        "zustand": "client-ui-and-local-interaction-state"
+      },
+      "installationStatus": "not-verified-from-package-manifest"
+    },
+    "integrationRules": {
+      "backendContracts": "reuse-existing-verified-contracts-only",
+      "doNotInferDatabaseColumns": true,
+      "doNotCreateDuplicateEndpoints": true,
+      "prices": "backend-authoritative",
+      "currency": "MYR",
+      "checkout": "preserve-existing-trx-checkout-contract"
+    }
   }
 }
